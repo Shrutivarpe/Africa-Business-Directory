@@ -1,0 +1,149 @@
+
+/* =========================================
+   AFRICA BUSINESS DIRECTORY
+   GLOBAL EMERALD LUXURY THEME
+========================================= */
+
+:root {
+  font-family: 'Segoe UI', Arial, sans-serif;
+
+  color: #173b34;
+  background: #f3f7f5;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  --emerald-dark: #073b32;
+  --emerald: #087f68;
+  --emerald-light: #12a889;
+  --teal: #35b69a;
+  --gold: #c9a96e;
+  --gold-light: #ead8ad;
+
+  --page-bg: #f3f7f5;
+  --surface: #ffffff;
+  --text-main: #173b34;
+  --text-muted: #71847e;
+  --border: #e1ebe6;
+}
+
+/* GLOBAL RESET */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* HTML */
+
+html {
+  width: 100%;
+  min-height: 100vh;
+  scroll-behavior: smooth;
+}
+
+/* BODY */
+
+body {
+  width: 100%;
+  min-height: 100vh;
+
+  font-family: 'Segoe UI', Arial, sans-serif;
+
+  background:
+    radial-gradient(
+      circle at 90% 5%,
+      rgba(53, 182, 154, 0.07),
+      transparent 28%
+    ),
+    var(--page-bg);
+
+  color: var(--text-main);
+}
+
+/* ROOT */
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+
+  max-width: none;
+  margin: 0;
+
+  text-align: left;
+  display: block;
+}
+
+/* HEADINGS */
+
+h1 {
+  font-size: clamp(25px, 3vw, 32px);
+  font-weight: 800;
+  margin: 0 0 12px;
+  color: var(--emerald-dark);
+  letter-spacing: -0.5px;
+}
+
+h2 {
+  font-size: 22px;
+  font-weight: 750;
+  margin: 0 0 20px;
+  color: var(--emerald-dark);
+}
+
+h3 {
+  color: var(--emerald-dark);
+  font-weight: 700;
+}
+
+/* PARAGRAPHS */
+
+p {
+  margin: 0;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+/* FORM ELEMENTS */
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+/* BUTTON INTERACTION */
+
+button {
+  cursor: pointer;
+}
+
+/* IMAGES */
+
+img {
+  max-width: 100%;
+}
+
+/* LINKS */
+
+a {
+  transition: all 0.3s ease;
+}
+
+/* TEXT SELECTION */
+
+::selection {
+  background: #b9e5d4;
+  color: #073b32;
+}
+
+/* ACCESSIBILITY */
+
+:focus-visible {
+  outline-color: #12a889;
+  outline-offset: 3px;
+}
