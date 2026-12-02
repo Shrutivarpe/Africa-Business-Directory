@@ -1,4 +1,6 @@
 
+import { useState } from 'react'
+
 import {
   PieChart,
   Pie,
@@ -6,6 +8,45 @@ import {
   Tooltip,
   ResponsiveContainer
 } from 'recharts'
+
+const subcategories = {
+  Manufacturing: [
+    'Food & Beverages',
+    'Agriculture & Agro Processing',
+    'Textiles & Garments',
+    'Chemicals & Fertilizers',
+    'Construction Materials',
+    'Electronics & Electricals',
+    'Automotive & Transportation',
+    'Energy & Power',
+    'Mining & Metals',
+    'Plastics & Rubber',
+    'Pharmaceuticals & Healthcare Products',
+    'Furniture & Wood Products',
+    'Oil & Gas Products',
+    'Paper & Printing'
+  ],
+
+  Trading: [
+    'Food & Beverages',
+    'Agricultural Products',
+    'Textiles & Garments',
+    'Chemicals & Fertilizers',
+    'Construction Materials',
+    'Electronics & Electricals',
+    'Automotive & Spare Parts',
+    'Energy & Power',
+    'Mining & Metals',
+    'Plastics & Rubber',
+    'Pharmaceuticals & Healthcare Products',
+    'Furniture & Wood Products',
+    'Oil & Gas Products',
+    'Paper & Printing',
+    'Import & Export',
+    'Wholesale & Distribution',
+    'General Trading'
+  ]
+}
 
 function Dashboard({
   companies,
@@ -18,11 +59,14 @@ function Dashboard({
 }) {
   const isAdmin = loggedInUser?.role === 'Admin'
 
+  const [selectedCategory, setSelectedCategory] = useState('')
+  const [selectedSubcategory, setSelectedSubcategory] = useState('')
+
   const totalCountries = new Set(
     companies.map(company => company.country).filter(Boolean)
   ).size
 
-  const getCategoryCount = (category) => {
+  const getCategoryCount = category => {
     return companies.filter(
       company =>
         String(company.category || '').trim().toLowerCase() ===
@@ -32,32 +76,35 @@ function Dashboard({
 
   const manufacturingCount = getCategoryCount('Manufacturing')
   const tradingCount = getCategoryCount('Trading')
-  const installationCount = getCategoryCount('Installation & Maintenance')
 
-  // Category-wise chart data
   const categoryData = [
     { name: 'Manufacturing', value: manufacturingCount },
-    { name: 'Trading', value: tradingCount },
-    { name: 'Installation & Maintenance', value: installationCount }
+    { name: 'Trading', value: tradingCount }
   ].filter(item => item.value > 0)
 
-  const COLORS = [
-    '#4e79a7',
-    '#f28e2b',
-    '#59a14f',
-    '#e15759',
-    '#af7aa1',
-    '#76b7b2',
-    '#edc949'
-  ]
+  const COLORS = ['#4e79a7', '#f28e2b']
+
+  const handleCategoryChange = event => {
+    setSelectedCategory(event.target.value)
+    setSelectedSubcategory('')
+  }
+
+  const handleFormSubmit = event => {
+    event.preventDefault()
+
+    if (!selectedCategory || !selectedSubcategory) {
+      alert('Please select Category and Subcategory.')
+      return
+    }
+
+    handleAddCompany(event)
+
+    setSelectedCategory('')
+    setSelectedSubcategory('')
+  }
 
   return (
     <div className="dashboard-page">
-
-      <h1>Africa Business Directory</h1>
-      <p>Find Business Companies Across Africa</p>
-
-      <h2>Dashboard Overview</h2>
 
       <div className="add-company-section">
         <h2>Company Management</h2>
@@ -74,7 +121,7 @@ function Dashboard({
       </div>
 
       {isAdmin && showForm && (
-        <form className="company-form" onSubmit={handleAddCompany}>
+        <form className="company-form" onSubmit={handleFormSubmit}>
           <h2>Add New Company</h2>
 
           <input name="name" type="text" placeholder="Company Name" required />
@@ -92,13 +139,35 @@ function Dashboard({
           <label>Company Photos</label>
           <input name="photos" type="file" accept="image/*" multiple />
 
-          <select name="category" defaultValue="" required>
-            <option value="" disabled>Select Company Category</option>
+          <select
+            name="category"
+            value={selectedCategory}
+            onChange={handleCategoryChange}
+            required
+          >
+            <option value="">Select Company Category</option>
             <option value="Manufacturing">Manufacturing</option>
             <option value="Trading">Trading</option>
-            <option value="Installation & Maintenance">
-              Installation & Maintenance
+          </select>
+
+          <select
+            name="subcategory"
+            value={selectedSubcategory}
+            onChange={event => setSelectedSubcategory(event.target.value)}
+            required
+            disabled={!selectedCategory}
+          >
+            <option value="">
+              {selectedCategory
+                ? 'Select Subcategory'
+                : 'First Select Company Category'}
             </option>
+
+            {(subcategories[selectedCategory] || []).map(item => (
+              <option key={item} value={item}>
+                {item}
+              </option>
+            ))}
           </select>
 
           <button type="submit" className="save-btn">
@@ -135,20 +204,13 @@ function Dashboard({
               <p>{tradingCount}</p>
             </div>
 
-            <div className="card">
-              <h3>Installation & Maintenance</h3>
-              <p>{installationCount}</p>
-            </div>
-
           </div>
 
           <div className="card chart-card category-chart-card">
-
             <h2>Category-wise Distribution</h2>
 
             <div className="category-chart-content">
 
-              {/* Left Side - Pie Chart */}
               <div className="category-pie">
                 {categoryData.length === 0 ? (
                   <p>No category data available.</p>
@@ -177,7 +239,6 @@ function Dashboard({
                 )}
               </div>
 
-              {/* Right Side - Explanation */}
               <div className="category-explanation">
 
                 <div className="category-info">
@@ -198,19 +259,8 @@ function Dashboard({
                   </div>
                 </div>
 
-                <div className="category-info">
-                  <span className="category-dot installation-dot"></span>
-                  <div>
-                    <h3>Installation & Maintenance</h3>
-                    <p>Companies providing installation, repair and maintenance services.</p>
-                    <strong>{installationCount} Companies</strong>
-                  </div>
-                </div>
-
               </div>
-
             </div>
-
           </div>
         </>
       )}

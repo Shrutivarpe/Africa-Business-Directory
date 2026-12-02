@@ -2043,3 +2043,903 @@ select:focus-visible {
 .company-list > input[type="text"]::placeholder {
   color: #999;
 }
+
+
+/* =====================================
+   NEW HORIZONTAL NAVIGATION
+   AFRICA BUSINESS DIRECTORY
+===================================== */
+
+/* Main Layout */
+.layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  width: 100%;
+}
+
+/* Hide Old Sidebar */
+.sidebar {
+  display: none !important;
+}
+
+/* Main Header */
+.top-header {
+  position: relative;
+  width: 100%;
+  min-height: 72px;
+  height: auto;
+  padding: 14px 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Logo */
+.top-logo {
+  font-size: 23px;
+  text-align: center;
+}
+
+/* User Details */
+.header-user {
+  position: absolute;
+  right: 25px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Horizontal Sub Header */
+.sub-header {
+  width: 100%;
+  min-height: 55px;
+  padding: 8px 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  background: linear-gradient(
+    110deg,
+    #073b32,
+    #087f68
+  );
+
+  border-bottom: 2px solid #c9a96e;
+  box-shadow: 0 4px 12px rgba(7, 59, 50, 0.12);
+}
+
+/* Navigation Links */
+.sub-header .nav-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 19px;
+
+  color: #e4f3ed;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 650;
+
+  border-radius: 8px;
+  border: 1px solid transparent;
+
+  transition: all 0.25s ease;
+}
+
+/* Hover */
+.sub-header .nav-link:hover {
+  color: white;
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+/* Active Navigation */
+.sub-header .nav-link.active {
+  color: #073b32;
+  background: linear-gradient(
+    135deg,
+    #ead8ad,
+    #c9a96e
+  );
+  border-color: #ead8ad;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+}
+
+/* Main Content */
+.main-content {
+  width: 100%;
+  min-width: 0;
+  flex: 1;
+  padding: 30px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+
+  .top-header {
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px 10px;
+  }
+
+  .top-logo {
+    font-size: 17px;
+    letter-spacing: 1.5px;
+  }
+
+  .header-user {
+    position: static;
+    transform: none;
+  }
+
+  .sub-header {
+    justify-content: flex-start;
+    padding: 10px;
+    gap: 7px;
+  }
+
+  .sub-header .nav-link {
+    padding: 9px 12px;
+    font-size: 12px;
+  }
+
+  .main-content {
+    padding: 16px;
+  }
+}
+
+/* =========================================
+   ALL COMPANIES - TABLE DESIGN
+   EMERALD LUXURY THEME
+========================================= */
+
+.companies-page {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Search and Filters */
+
+.company-filters {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1.3fr auto;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  margin: 22px 0 16px;
+  padding: 18px;
+  background: #ffffff;
+  border: 1px solid #e1ebe6;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(7, 59, 50, 0.06);
+}
+
+.company-filters input,
+.company-filters select {
+  width: 100%;
+  min-width: 0;
+  height: 43px;
+  padding: 10px 12px;
+  border: 1px solid #d7e4dd;
+  border-radius: 7px;
+  background: #fbfdfc;
+  color: #173b34;
+  font-size: 13px;
+  outline: none;
+  transition: 0.25s ease;
+}
+
+.company-filters input:focus,
+.company-filters select:focus {
+  border-color: #087f68;
+  box-shadow: 0 0 0 3px rgba(8, 127, 104, 0.10);
+}
+
+.company-filters select:disabled {
+  background: #edf2ef;
+  cursor: not-allowed;
+  color: #8a9992;
+}
+
+.reset-filter-btn {
+  height: 43px;
+  padding: 0 17px;
+  border: none;
+  border-radius: 7px;
+  background: #073b32;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.25s ease;
+  white-space: nowrap;
+}
+
+.reset-filter-btn:hover {
+  background: #087f68;
+}
+
+/* Company Count */
+
+.company-count {
+  margin: 12px 2px;
+  color: #71847e;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Table Wrapper */
+
+.companies-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  background: #ffffff;
+  border: 1px solid #e1ebe6;
+  border-radius: 12px;
+  box-shadow: 0 5px 20px rgba(7, 59, 50, 0.07);
+}
+
+/* Main Table */
+
+.companies-table {
+  width: 100%;
+  min-width: 1250px;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: left;
+}
+
+/* Table Header */
+
+.companies-table thead th {
+  padding: 16px 14px;
+  background: linear-gradient(110deg, #073b32, #087f68);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+  border-bottom: 2px solid #c9a96e;
+}
+
+.companies-table thead th:first-child {
+  border-top-left-radius: 11px;
+}
+
+.companies-table thead th:last-child {
+  border-top-right-radius: 11px;
+}
+
+/* Table Body */
+
+.companies-table tbody td {
+  padding: 14px;
+  color: #425c53;
+  font-size: 12px;
+  line-height: 1.6;
+  border-bottom: 1px solid #e8efeb;
+  vertical-align: middle;
+}
+
+.companies-table tbody tr:nth-child(even) {
+  background: #f7faf8;
+}
+
+.companies-table tbody tr:hover {
+  background: #edf6f1;
+}
+
+.companies-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Company Name Link */
+
+.companies-table tbody td:first-child a {
+  color: #087f68;
+  font-weight: 700;
+  text-decoration: none;
+  min-width: 130px;
+  display: inline-block;
+}
+
+.companies-table tbody td:first-child a:hover {
+  color: #c9a96e;
+  text-decoration: underline;
+}
+
+/* Table Action Buttons */
+
+.table-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 65px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: 0.2s ease;
+}
+
+.website-btn {
+  background: #e7f1ed;
+  color: #087f68;
+}
+
+.website-btn:hover {
+  background: #087f68;
+  color: #ffffff;
+}
+
+.email-btn {
+  background: #edf0f8;
+  color: #4e6290;
+}
+
+.email-btn:hover {
+  background: #4e6290;
+  color: #ffffff;
+}
+
+.call-btn {
+  background: #e9f5ec;
+  color: #27834b;
+}
+
+.call-btn:hover {
+  background: #27834b;
+  color: #ffffff;
+}
+
+.whatsapp-btn {
+  background: #e4f5e9;
+  color: #168b48;
+}
+
+.whatsapp-btn:hover {
+  background: #168b48;
+  color: #ffffff;
+}
+
+/* Admin Edit and Delete */
+
+.table-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.table-actions button {
+  padding: 7px 11px;
+  border: none;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.table-actions button:first-child {
+  background: #e9f1ed;
+  color: #087f68;
+}
+
+.table-actions button:first-child:hover {
+  background: #087f68;
+  color: white;
+}
+
+.table-actions button:last-child {
+  background: #fae9e7;
+  color: #c0392b;
+}
+
+.table-actions button:last-child:hover {
+  background: #c0392b;
+  color: white;
+}
+
+/* Edit Company Form */
+
+.edit-company-inline {
+  margin-top: 25px;
+  padding: 25px;
+  background: #ffffff;
+  border: 1px solid #e1ebe6;
+  border-left: 4px solid #c9a96e;
+  border-radius: 12px;
+  box-shadow: 0 5px 18px rgba(7, 59, 50, 0.07);
+}
+
+.edit-company-inline h2 {
+  margin-bottom: 20px;
+  color: #073b32;
+}
+
+.edit-company-inline form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 18px;
+}
+
+.edit-company-inline label {
+  color: #173b34;
+  font-size: 13px;
+  font-weight: 650;
+  align-self: end;
+}
+
+.edit-company-inline input,
+.edit-company-inline select,
+.edit-company-inline textarea {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #d7e4dd;
+  border-radius: 7px;
+  background: #fbfdfc;
+  color: #173b34;
+  font-size: 13px;
+  outline: none;
+}
+
+.edit-company-inline input:focus,
+.edit-company-inline select:focus,
+.edit-company-inline textarea:focus {
+  border-color: #087f68;
+  box-shadow: 0 0 0 3px rgba(8, 127, 104, 0.10);
+}
+
+.edit-company-inline textarea {
+  min-height: 75px;
+  resize: vertical;
+}
+
+.edit-company-inline .company-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.edit-company-inline .company-actions button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 6px;
+  background: #087f68;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.edit-company-inline .company-actions button:hover {
+  background: #073b32;
+}
+
+.edit-company-inline .company-actions button:last-child {
+  background: #71847e;
+}
+
+/* Responsive Design */
+
+@media (max-width: 1100px) {
+  .company-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .reset-filter-btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .company-filters {
+    grid-template-columns: 1fr;
+    padding: 13px;
+  }
+
+  .companies-table {
+    min-width: 1150px;
+  }
+
+  .edit-company-inline {
+    padding: 16px;
+  }
+
+  .edit-company-inline form {
+    grid-template-columns: 1fr;
+  }
+
+  .edit-company-inline .company-actions {
+    grid-column: 1;
+    flex-wrap: wrap;
+  }
+}
+
+/* Reduce All Companies top spacing */
+
+.main-content:has(.companies-page) {
+  padding-top: 12px;
+}
+
+.companies-page .company-filters {
+  margin-top: 0;
+  margin-bottom: 14px;
+}
+
+/* =========================================
+   USERS PAGE - EMERALD LUXURY TABLE
+========================================= */
+
+.users-page {
+  width: 100%;
+  min-width: 0;
+}
+
+.users-add-section {
+  margin-bottom: 18px;
+}
+
+.users-add-section > .save-btn {
+  margin-bottom: 12px;
+}
+
+.users-filters {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 18px;
+  margin-bottom: 14px;
+  background: #ffffff;
+  border: 1px solid #e1ebe6;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(7, 59, 50, 0.06);
+}
+
+.users-filters input,
+.users-filters select {
+  width: 100%;
+  min-width: 0;
+  height: 43px;
+  padding: 10px 12px;
+  border: 1px solid #d7e4dd;
+  border-radius: 7px;
+  background: #fbfdfc;
+  color: #173b34;
+  font-size: 13px;
+  outline: none;
+}
+
+.users-filters input:focus,
+.users-filters select:focus {
+  border-color: #087f68;
+  box-shadow: 0 0 0 3px rgba(8, 127, 104, 0.10);
+}
+
+.users-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  background: #ffffff;
+  border: 1px solid #e1ebe6;
+  border-radius: 12px;
+  box-shadow: 0 5px 20px rgba(7, 59, 50, 0.07);
+}
+
+.users-table {
+  width: 100%;
+  min-width: 700px;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: left;
+}
+
+.users-table thead th {
+  padding: 16px;
+  background: linear-gradient(110deg, #073b32, #087f68);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  border-bottom: 2px solid #c9a96e;
+  white-space: nowrap;
+}
+
+.users-table tbody td {
+  padding: 15px 16px;
+  color: #425c53;
+  font-size: 13px;
+  border-bottom: 1px solid #e8efeb;
+}
+
+.users-table tbody tr:nth-child(even) {
+  background: #f7faf8;
+}
+
+.users-table tbody tr:hover {
+  background: #edf6f1;
+}
+
+.users-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.user-status-active,
+.user-status-inactive {
+  display: inline-block;
+  padding: 5px 11px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.user-status-active {
+  background: #e4f5e9;
+  color: #168b48;
+}
+
+.user-status-inactive {
+  background: #fae9e7;
+  color: #c0392b;
+}
+
+.user-table-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.user-table-actions button {
+  padding: 7px 12px;
+  border: none;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.user-table-actions .edit-user-btn {
+  background: #e9f1ed;
+  color: #087f68;
+}
+
+.user-table-actions .edit-user-btn:hover {
+  background: #087f68;
+  color: #ffffff;
+}
+
+.user-table-actions .delete-user-btn {
+  background: #fae9e7;
+  color: #c0392b;
+}
+
+.user-table-actions .delete-user-btn:hover {
+  background: #c0392b;
+  color: #ffffff;
+}
+
+.user-table-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 800px) {
+  .users-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 550px) {
+  .users-filters {
+    grid-template-columns: 1fr;
+    padding: 13px;
+  }
+
+  .users-table {
+    min-width: 700px;
+  }
+}
+
+/* Compact Users Page Spacing */
+
+.users-page {
+  padding-top: 0;
+}
+
+/* Summary Cards */
+.users-page .user-summary {
+  display: flex;
+  gap: 1px;
+  margin: 0 0 1px;
+}
+
+.users-page .user-stat-card {
+  flex: 1;
+  padding: 12px 16px;
+  min-height: auto;
+}
+
+.users-page .user-stat-card h3 {
+  margin: 0 0 5px;
+  font-size: 13px;
+}
+
+.users-page .user-stat-card h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+/* Add User */
+.users-add-section {
+  margin-bottom: 12px;
+}
+
+.users-add-section > .save-btn {
+  margin-bottom: 0;
+  padding: 10px 17px;
+}
+
+/* Filters */
+.users-filters {
+  padding: 12px;
+  margin: 0 0 8px;
+  gap: 9px;
+}
+
+.users-filters input,
+.users-filters select {
+  height: 39px;
+}
+
+/* Showing Users */
+.users-page .company-count {
+  margin: 8px 2px 10px;
+  font-size: 13px;
+}
+
+/* Table */
+.users-table tbody td {
+  padding: 11px 14px;
+}
+
+.users-table thead th {
+  padding: 13px 14px;
+}
+
+@media (max-width: 650px) {
+  .users-page .user-summary {
+    flex-wrap: wrap;
+  }
+
+  .users-page .user-stat-card {
+    flex: 1 1 140px;
+  }
+}
+
+/* Compact User Toolbar */
+.users-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  background: var(--card-bg, #ffffff);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 10px;
+  flex-wrap: nowrap;
+}
+
+.users-summary-inline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.users-summary-inline span {
+  color: var(--text-color, #333);
+}
+
+.users-add-btn {
+  white-space: nowrap;
+  padding: 9px 13px;
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.users-search-input {
+  flex: 1;
+  min-width: 140px;
+  height: 38px;
+  padding: 8px 10px;
+  border: 1px solid #d5d5d5;
+  border-radius: 6px;
+}
+
+.users-filter-select {
+  width: 125px;
+  min-width: 110px;
+  height: 38px;
+  padding: 7px;
+  border: 1px solid #d5d5d5;
+  border-radius: 6px;
+}
+
+.users-toolbar .reset-filter-btn {
+  white-space: nowrap;
+  padding: 9px 12px;
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.users-page .company-count {
+  margin: 8px 2px 10px;
+  font-size: 13px;
+}
+
+@media (max-width: 1100px) {
+  .users-toolbar {
+    flex-wrap: wrap;
+  }
+
+  .users-summary-inline {
+    flex: 1;
+  }
+
+  .users-search-input {
+    flex-basis: 200px;
+  }
+}
+
+@media (max-width: 650px) {
+  .users-toolbar {
+    align-items: stretch;
+  }
+
+  .users-summary-inline {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .users-add-btn,
+  .users-search-input,
+  .users-filter-select,
+  .users-toolbar .reset-filter-btn {
+    width: 100%;
+  }
+}
+
+
+.users-toolbar .users-add-btn {
+  background: linear-gradient(
+    135deg,
+    #dac59a 0%,
+    #b9994e 50%,
+    #af863a 100%
+  ) !important;
+
+  background-size: 200% 200% !important;
+  color: #5c4522 !important;
+  border: 1px solid #c9a96e;
+  padding: 13px 23px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+  box-shadow: 0 5px 14px rgba(201, 169, 110, 0.25);
+  transition: all 0.3s ease;
+}
+
+
+.users-toolbar .users-add-btn:hover {
+  background: #087f68 !important;
+  transform: translateY(-3px);
+}

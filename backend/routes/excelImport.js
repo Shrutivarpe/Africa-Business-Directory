@@ -79,6 +79,7 @@ router.post(
         'City',
         'Full Address',
         'Category / Industry',
+        'Subcategory',
         'Email',
         'Phone',
         'WhatsApp',
@@ -90,6 +91,10 @@ router.post(
         cleanValue(worksheet.getRow(1).getCell(index + 1).value)
       )
 
+      console.log('Excel Sheet:', worksheet.name)
+console.log('Excel Headers:', actualHeaders)
+console.log('Expected Headers:', expectedHeaders)
+
       const headersValid = expectedHeaders.every(
         (header, index) =>
           actualHeaders[index].toLowerCase() === header.toLowerCase()
@@ -97,7 +102,7 @@ router.post(
 
       if (!headersValid) {
         return res.status(400).json({
-          message: 'Invalid Excel format. Please use the official company import template.'
+          message: 'Invalid Excel format. Please use the updated company import template.'
         })
       }
 
@@ -121,11 +126,12 @@ router.post(
           city: cleanValue(row.getCell(3).value),
           address: cleanValue(row.getCell(4).value),
           industry: cleanValue(row.getCell(5).value),
-          email: cleanValue(row.getCell(6).value),
-          phone: cleanValue(row.getCell(7).value),
-          whatsapp: cleanValue(row.getCell(8).value),
-          website: cleanValue(row.getCell(9).value),
-          description: cleanValue(row.getCell(10).value)
+          subcategory: cleanValue(row.getCell(6).value),
+          email: cleanValue(row.getCell(7).value),
+          phone: cleanValue(row.getCell(8).value),
+          whatsapp: cleanValue(row.getCell(9).value),
+          website: cleanValue(row.getCell(10).value),
+          description: cleanValue(row.getCell(11).value)
         }
 
         // Required Field Validation
@@ -181,19 +187,21 @@ router.post(
             city,
             address,
             industry,
+            subcategory,
             email,
             phone,
             whatsapp,
             website,
             description
           )
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           [
             company.name,
             company.country || null,
             company.city || null,
             company.address || null,
             company.industry || null,
+            company.subcategory || null,
             company.email || null,
             company.phone || null,
             company.whatsapp || null,

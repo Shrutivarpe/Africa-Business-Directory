@@ -10,9 +10,10 @@ function Users({
   usersError,
   onRetryUsers
 }) {
-
   const [showForm, setShowForm] = useState(false)
   const [searchUser, setSearchUser] = useState('')
+  const [selectedRole, setSelectedRole] = useState('')
+  const [selectedStatus, setSelectedStatus] = useState('')
   const [showPassword, setShowPassword] = useState(false)
 
   const [addingUser, setAddingUser] = useState(false)
@@ -77,23 +78,20 @@ function Users({
       }
 
       setUsers(prev => [...prev, user])
-
       resetForm()
       setSearchUser('')
 
       alert('User added successfully!')
-
     } catch (error) {
       console.error('Add User Error:', error)
       alert(error.message || 'Unable to add user. Please try again.')
-
     } finally {
       setAddingUser(false)
     }
   }
 
   // Edit User
-  const handleEditUser = (user) => {
+  const handleEditUser = user => {
     if (addingUser || updatingUser || deletingUserId !== null) return
 
     if (Number(user.id) === Number(loggedInUser?.id)) {
@@ -146,29 +144,23 @@ function Users({
       setUsers(prev =>
         prev.map(user =>
           Number(user.id) === Number(editUserId)
-            ? {
-                ...user,
-                ...updateData
-              }
+            ? { ...user, ...updateData }
             : user
         )
       )
 
       resetForm()
-
       alert('User updated successfully!')
-
     } catch (error) {
       console.error('Update User Error:', error)
       alert(error.message || 'Unable to update user. Please try again.')
-
     } finally {
       setUpdatingUser(false)
     }
   }
 
   // Delete User
-  const handleDeleteUser = async (user) => {
+  const handleDeleteUser = async user => {
     if (deletingUserId !== null) return
 
     if (Number(user.id) === Number(loggedInUser?.id)) {
@@ -194,60 +186,51 @@ function Users({
       )
 
       alert('User deleted successfully!')
-
     } catch (error) {
       console.error('Delete User Error:', error)
       alert(error.message || 'Unable to delete user. Please try again.')
-
     } finally {
       setDeletingUserId(null)
     }
   }
 
-  // Search Users
-  const filteredUsers = users.filter(user =>
-    `${user.name || ''} ${user.email || ''}`
-      .toLowerCase()
-      .includes(searchUser.toLowerCase().trim())
-  )
+  // Search and Filters
+  const filteredUsers = users.filter(user => {
+    const searchText =
+      `${user.name || ''} ${user.email || ''}`.toLowerCase()
+
+    return (
+      searchText.includes(searchUser.toLowerCase().trim()) &&
+      (!selectedRole || user.role === selectedRole) &&
+      (!selectedStatus || (user.status || 'Active') === selectedStatus)
+    )
+  })
+
+  const isBusy =
+    usersLoading ||
+    addingUser ||
+    updatingUser ||
+    deletingUserId !== null
+
+  const adminCount = users.filter(user => user.role === 'Admin').length
+  const normalCount = users.filter(user => user.role === 'Normal User').length
 
   return (
-    <>
-      <h1>User Management</h1>
-      <p>Manage application users and their access permissions.</p>
+    <div className="users-page">
 
-      <div className="user-summary">
-        <div className="user-stat-card">
-          <h3>Total Users</h3>
-          <h2>{users.length}</h2>
+      {/* Compact User Toolbar */}
+      <div className="users-toolbar">
+
+        <div className="users-summary-inline">
+          <span><strong>Total:</strong> {users.length}</span>
+          <span><strong>Admin:</strong> {adminCount}</span>
+          <span><strong>Normal:</strong> {normalCount}</span>
         </div>
-
-        <div className="user-stat-card">
-          <h3>Admin Users</h3>
-          <h2>
-            {users.filter(user => user.role === 'Admin').length}
-          </h2>
-        </div>
-
-        <div className="user-stat-card">
-          <h3>Normal Users</h3>
-          <h2>
-            {users.filter(user => user.role === 'Normal User').length}
-          </h2>
-        </div>
-      </div>
-
-      <div className="company-form">
 
         <button
-          className="save-btn"
-          type="button"
-          disabled={
-            usersLoading ||
-            addingUser ||
-            updatingUser ||
-            deletingUserId !== null
-          }
+  className="add-btn users-add-btn"
+  type="button"
+          disabled={isBusy}
           onClick={() => {
             if (showForm) {
               resetForm()
@@ -264,131 +247,166 @@ function Users({
             }
           }}
         >
-          + Add New User
+          {showForm ? 'Cancel' : '+ Add User'}
         </button>
 
-        {showForm && (
-          <div className="user-form">
-
-            <h3>{editUserId ? 'Edit User' : 'Add New User'}</h3>
-
-            <input
-              type="text"
-              placeholder="Enter Full Name"
-              value={newUser.name}
-              disabled={addingUser || updatingUser}
-              onChange={(e) =>
-                setNewUser({ ...newUser, name: e.target.value })
-              }
-            />
-
-            <input
-              type="email"
-              placeholder="Enter Email Address"
-              value={newUser.email}
-              disabled={addingUser || updatingUser}
-              onChange={(e) =>
-                setNewUser({ ...newUser, email: e.target.value })
-              }
-            />
-
-            <div className="password-input-wrapper">
-              <input
-                type={showPassword ? 'text' : 'password'}
-                placeholder={
-                  editUserId
-                    ? 'Enter New Password (Optional)'
-                    : 'Enter Password'
-                }
-                value={newUser.password}
-                disabled={addingUser || updatingUser}
-                onChange={(e) =>
-                  setNewUser({ ...newUser, password: e.target.value })
-                }
-              />
-
-              <button
-                type="button"
-                className="password-toggle-btn"
-                disabled={addingUser || updatingUser}
-                onClick={() => setShowPassword(!showPassword)}
-              >
-                {showPassword ? '🙈' : '👁️'}
-              </button>
-            </div>
-
-            <select
-              value={newUser.role}
-              disabled={addingUser || updatingUser}
-              onChange={(e) =>
-                setNewUser({ ...newUser, role: e.target.value })
-              }
-            >
-              <option value="Normal User">Normal User</option>
-              <option value="Admin">Admin</option>
-            </select>
-
-            {editUserId && (
-              <select
-                value={newUser.status}
-                disabled={updatingUser}
-                onChange={(e) =>
-                  setNewUser({ ...newUser, status: e.target.value })
-                }
-              >
-                <option value="Active">Active</option>
-                <option value="Inactive">Inactive</option>
-              </select>
-            )}
-
-            <div className="user-form-buttons">
-
-              <button
-                className="save-btn"
-                type="button"
-                disabled={addingUser || updatingUser}
-                onClick={
-                  editUserId
-                    ? handleUpdateUser
-                    : handleAddUser
-                }
-              >
-                {addingUser
-                  ? 'Saving...'
-                  : updatingUser
-                    ? 'Updating...'
-                    : editUserId
-                      ? 'Update User'
-                      : 'Save User'}
-              </button>
-
-              <button
-                className="cancel-user-btn"
-                type="button"
-                disabled={addingUser || updatingUser}
-                onClick={resetForm}
-              >
-                Cancel
-              </button>
-
-            </div>
-          </div>
-        )}
-      </div>
-
-      <div className="users-table-wrapper">
-
-        <h2>All Users</h2>
-
         <input
+          className="users-search-input"
           type="text"
-          className="user-search"
-          placeholder="Search by name or email..."
+          placeholder="Search name or email..."
           autoComplete="off"
           value={searchUser}
           disabled={usersLoading || Boolean(usersError)}
-          onChange={(e) => setSearchUser(e.target.value)}
+          onChange={e => setSearchUser(e.target.value)}
         />
+
+        <select
+          className="users-filter-select"
+          value={selectedRole}
+          disabled={usersLoading || Boolean(usersError)}
+          onChange={e => setSelectedRole(e.target.value)}
+        >
+          <option value="">All Roles</option>
+          <option value="Admin">Admin</option>
+          <option value="Normal User">Normal User</option>
+        </select>
+
+        <select
+          className="users-filter-select"
+          value={selectedStatus}
+          disabled={usersLoading || Boolean(usersError)}
+          onChange={e => setSelectedStatus(e.target.value)}
+        >
+          <option value="">All Statuses</option>
+          <option value="Active">Active</option>
+          <option value="Inactive">Inactive</option>
+        </select>
+
+        <button
+          type="button"
+          className="reset-filter-btn"
+          onClick={() => {
+            setSearchUser('')
+            setSelectedRole('')
+            setSelectedStatus('')
+          }}
+        >
+          Reset
+        </button>
+
+      </div>
+
+      {/* Add / Edit User Form */}
+      {showForm && (
+        <div className="user-form">
+
+          <h3>{editUserId ? 'Edit User' : 'Add New User'}</h3>
+
+          <input
+            type="text"
+            placeholder="Enter Full Name"
+            value={newUser.name}
+            disabled={addingUser || updatingUser}
+            onChange={e =>
+              setNewUser({ ...newUser, name: e.target.value })
+            }
+          />
+
+          <input
+            type="email"
+            placeholder="Enter Email Address"
+            value={newUser.email}
+            disabled={addingUser || updatingUser}
+            onChange={e =>
+              setNewUser({ ...newUser, email: e.target.value })
+            }
+          />
+
+          <div className="password-input-wrapper">
+            <input
+              type={showPassword ? 'text' : 'password'}
+              placeholder={
+                editUserId
+                  ? 'Enter New Password (Optional)'
+                  : 'Enter Password'
+              }
+              value={newUser.password}
+              disabled={addingUser || updatingUser}
+              onChange={e =>
+                setNewUser({ ...newUser, password: e.target.value })
+              }
+            />
+
+            <button
+              type="button"
+              className="password-toggle-btn"
+              disabled={addingUser || updatingUser}
+              onClick={() => setShowPassword(!showPassword)}
+            >
+              {showPassword ? '🙈' : '👁️'}
+            </button>
+          </div>
+
+          <select
+            value={newUser.role}
+            disabled={addingUser || updatingUser}
+            onChange={e =>
+              setNewUser({ ...newUser, role: e.target.value })
+            }
+          >
+            <option value="Normal User">Normal User</option>
+            <option value="Admin">Admin</option>
+          </select>
+
+          {editUserId && (
+            <select
+              value={newUser.status}
+              disabled={updatingUser}
+              onChange={e =>
+                setNewUser({ ...newUser, status: e.target.value })
+              }
+            >
+              <option value="Active">Active</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+          )}
+
+          <div className="user-form-buttons">
+
+            <button
+              className="save-btn"
+              type="button"
+              disabled={addingUser || updatingUser}
+              onClick={editUserId ? handleUpdateUser : handleAddUser}
+            >
+              {addingUser
+                ? 'Saving...'
+                : updatingUser
+                  ? 'Updating...'
+                  : editUserId
+                    ? 'Update User'
+                    : 'Save User'}
+            </button>
+
+            <button
+              className="cancel-user-btn"
+              type="button"
+              disabled={addingUser || updatingUser}
+              onClick={resetForm}
+            >
+              Cancel
+            </button>
+
+          </div>
+        </div>
+      )}
+
+      <p className="company-count">
+        Showing {filteredUsers.length} of {users.length} users
+      </p>
+
+      {/* Users Table */}
+      <div className="users-table-wrapper">
 
         {usersLoading ? (
           <p>Loading users...</p>
@@ -411,8 +429,8 @@ function Users({
 
             <thead>
               <tr>
-                <th>Name</th>
-                <th>Email</th>
+                <th>User Name</th>
+                <th>Email Address</th>
                 <th>Role</th>
                 <th>Status</th>
                 <th>Actions</th>
@@ -425,36 +443,40 @@ function Users({
                   <td>{user.name}</td>
                   <td>{user.email}</td>
                   <td>{user.role}</td>
-                  <td>{user.status}</td>
+                  <td>
+                    <span className={
+                      (user.status || 'Active') === 'Active'
+                        ? 'user-status-active'
+                        : 'user-status-inactive'
+                    }>
+                      {user.status || 'Active'}
+                    </span>
+                  </td>
 
                   <td>
-                    <button
-                      className="edit-user-btn"
-                      type="button"
-                      disabled={
-                        addingUser ||
-                        updatingUser ||
-                        deletingUserId !== null
-                      }
-                      onClick={() => handleEditUser(user)}
-                    >
-                      Edit
-                    </button>
+                    <div className="user-table-actions">
 
-                    <button
-                      className="delete-user-btn"
-                      type="button"
-                      disabled={
-                        addingUser ||
-                        updatingUser ||
-                        deletingUserId !== null
-                      }
-                      onClick={() => handleDeleteUser(user)}
-                    >
-                      {deletingUserId === user.id
-                        ? 'Deleting...'
-                        : 'Delete'}
-                    </button>
+                      <button
+                        className="edit-user-btn"
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() => handleEditUser(user)}
+                      >
+                        Edit
+                      </button>
+
+                      <button
+                        className="delete-user-btn"
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() => handleDeleteUser(user)}
+                      >
+                        {deletingUserId === user.id
+                          ? 'Deleting...'
+                          : 'Delete'}
+                      </button>
+
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -462,7 +484,7 @@ function Users({
               {filteredUsers.length === 0 && (
                 <tr>
                   <td colSpan="5">
-                    {searchUser.trim()
+                    {searchUser.trim() || selectedRole || selectedStatus
                       ? 'No matching users found.'
                       : 'No users found.'}
                   </td>
@@ -473,7 +495,8 @@ function Users({
           </table>
         )}
       </div>
-    </>
+
+    </div>
   )
 }
 

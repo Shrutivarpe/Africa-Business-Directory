@@ -35,6 +35,8 @@ function Settings({ companies = [] }) {
   // EXPORT STATES
   const [exportCountry, setExportCountry] = useState('')
   const [exportCategory, setExportCategory] = useState('')
+  const [exportSubcategoryCategory, setExportSubcategoryCategory] = useState('')
+  const [exportSubcategory, setExportSubcategory] = useState('')
   const [exportSearch, setExportSearch] = useState('')
   const [selectedCompanies, setSelectedCompanies] = useState([])
 
@@ -147,12 +149,13 @@ function Settings({ companies = [] }) {
         { header: 'Email', key: 'email', width: 28 },
         { header: 'Phone', key: 'phone', width: 18 },
         { header: 'WhatsApp', key: 'whatsapp', width: 18 },
-        { header: 'Category', key: 'category', width: 25 }
+        { header: 'Category', key: 'category', width: 25 },
+        { header: 'Subcategory', key: 'subcategory', width: 25 }
       ]
 
       data.forEach(company => {
         worksheet.addRow({
-          name: company.name || '',
+          name: company.name || company.company_name || '',
           country: company.country || '',
           city: company.city || '',
           address: company.address || '',
@@ -160,7 +163,8 @@ function Settings({ companies = [] }) {
           email: company.email || '',
           phone: company.phone || '',
           whatsapp: company.whatsapp || '',
-          category: company.category || ''
+          category: company.category || company.industry || '',
+          subcategory: company.subcategory || company.sub_category || ''
         })
       })
 
@@ -218,7 +222,7 @@ function Settings({ companies = [] }) {
       // FILTER AND FREEZE HEADER
       worksheet.autoFilter = {
         from: 'A1',
-        to: 'I1'
+        to: 'J1'
       }
 
       worksheet.views = [
@@ -251,76 +255,76 @@ function Settings({ companies = [] }) {
       alert('Excel export failed. Please try again!')
     }
   }
- 
+
+  // BACKUP DATA
   const handleBackupData = async () => {
-  try {
-    // Convert images into Base64 format
-    const convertImage = async (image) => {
-      if (!image) return null;
+    try {
+      const convertImage = async (image) => {
+        if (!image) return null
 
-      if (typeof image === 'string') {
-        if (image.startsWith('data:')) return image;
+        if (typeof image === 'string') {
+          if (image.startsWith('data:')) return image
 
-        try {
-          const response = await fetch(image);
-          const blob = await response.blob();
+          try {
+            const response = await fetch(image)
+            const blob = await response.blob()
 
-          return await new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onloadend = () => resolve(reader.result);
-            reader.onerror = reject;
-            reader.readAsDataURL(blob);
-          });
-        } catch {
-          return image;
+            return await new Promise((resolve, reject) => {
+              const reader = new FileReader()
+              reader.onloadend = () => resolve(reader.result)
+              reader.onerror = reject
+              reader.readAsDataURL(blob)
+            })
+          } catch {
+            return image
+          }
         }
+
+        return await new Promise((resolve, reject) => {
+          const reader = new FileReader()
+          reader.onloadend = () => resolve(reader.result)
+          reader.onerror = reject
+          reader.readAsDataURL(image)
+        })
       }
 
-      return await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onloadend = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(image);
-      });
-    };
+      const backupCompanies = await Promise.all(
+        companies.map(async (company) => ({
+          ...company,
+          logo: await convertImage(company.logo),
+          photos: await Promise.all(
+            (company.photos || []).map(photo => convertImage(photo))
+          )
+        }))
+      )
 
-    const backupCompanies = await Promise.all(
-      companies.map(async (company) => ({
-        ...company,
-        logo: await convertImage(company.logo),
-        photos: await Promise.all(
-          (company.photos || []).map(photo => convertImage(photo))
-        )
-      }))
-    );
+      const backupData = {
+        backupDate: new Date().toISOString(),
+        companies: backupCompanies,
+        profile,
+        appSettings
+      }
 
-    const backupData = {
-      backupDate: new Date().toISOString(),
-      companies: backupCompanies,
-      profile,
-      appSettings
-    };
+      const blob = new Blob(
+        [JSON.stringify(backupData, null, 2)],
+        { type: 'application/json' }
+      )
 
-    const blob = new Blob(
-      [JSON.stringify(backupData, null, 2)],
-      { type: 'application/json' }
-    );
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
 
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
+      link.href = url
+      link.download = `Africa_Business_Directory_Backup_${Date.now()}.json`
+      link.click()
 
-    link.href = url;
-    link.download = `Africa_Business_Directory_Backup_${Date.now()}.json`;
-    link.click();
+      URL.revokeObjectURL(url)
 
-    URL.revokeObjectURL(url);
-
-    alert('Backup created successfully!');
-  } catch (error) {
-    console.error('Backup Error:', error);
-    alert('Unable to create backup. Please try again.');
+      alert('Backup created successfully!')
+    } catch (error) {
+      console.error('Backup Error:', error)
+      alert('Unable to create backup. Please try again.')
+    }
   }
-};
 
   // EXPORT ALL COMPANIES
   const handleExportAll = () => {
@@ -352,12 +356,36 @@ function Settings({ companies = [] }) {
     }
 
     const filtered = companies.filter(
-      company => company.category === exportCategory
+      company => (company.category || company.industry) === exportCategory
     )
 
     exportToExcel(
       filtered,
       `${exportCategory.replace(/[^a-z0-9]/gi, '_')}_Companies.xlsx`
+    )
+  }
+
+  // EXPORT BY CATEGORY AND SUBCATEGORY
+  const handleExportSubcategory = () => {
+    if (!exportSubcategoryCategory) {
+      alert('Please select a category!')
+      return
+    }
+
+    if (!exportSubcategory) {
+      alert('Please select a subcategory!')
+      return
+    }
+
+    const filtered = companies.filter(company =>
+      (company.category || company.industry) === exportSubcategoryCategory &&
+      (company.subcategory || company.sub_category) === exportSubcategory
+    )
+
+    exportToExcel(
+      filtered,
+      `${exportSubcategoryCategory}_${exportSubcategory}_Companies.xlsx`
+        .replace(/[^a-z0-9_.-]/gi, '_')
     )
   }
 
@@ -384,10 +412,11 @@ function Settings({ companies = [] }) {
     const search = exportSearch.trim().toLowerCase()
 
     return (
-      (company.name || '').toLowerCase().includes(search) ||
+      (company.name || company.company_name || '').toLowerCase().includes(search) ||
       (company.country || '').toLowerCase().includes(search) ||
       (company.city || '').toLowerCase().includes(search) ||
-      (company.category || '').toLowerCase().includes(search)
+      (company.category || company.industry || '').toLowerCase().includes(search) ||
+      (company.subcategory || company.sub_category || '').toLowerCase().includes(search)
     )
   })
 
@@ -406,7 +435,23 @@ function Settings({ companies = [] }) {
   ]
 
   const categories = [
-    ...new Set(companies.map(company => company.category).filter(Boolean))
+    ...new Set(
+      companies
+        .map(company => company.category || company.industry)
+        .filter(Boolean)
+    )
+  ]
+
+  // SHOW SUBCATEGORIES ONLY FOR SELECTED CATEGORY
+  const subcategories = [
+    ...new Set(
+      companies
+        .filter(company =>
+          (company.category || company.industry) === exportSubcategoryCategory
+        )
+        .map(company => company.subcategory || company.sub_category)
+        .filter(Boolean)
+    )
   ]
 
   return (
@@ -693,69 +738,109 @@ function Settings({ companies = [] }) {
                 </button>
               </div>
 
+              {/* EXPORT BY SUBCATEGORY */}
+              <div className="data-setting-card">
+                <h3>Export by Subcategory</h3>
+                <p>Select a category and subcategory to export its companies.</p>
+
+                <select
+                  value={exportSubcategoryCategory}
+                  onChange={e => {
+                    setExportSubcategoryCategory(e.target.value)
+                    setExportSubcategory('')
+                  }}
+                >
+                  <option value="">Select Category</option>
+                  {categories.map(category => (
+                    <option key={category} value={category}>
+                      {category}
+                    </option>
+                  ))}
+                </select>
+
+                <select
+                  value={exportSubcategory}
+                  onChange={e => setExportSubcategory(e.target.value)}
+                  disabled={!exportSubcategoryCategory}
+                >
+                  <option value="">Select Subcategory</option>
+                  {subcategories.map(subcategory => (
+                    <option key={subcategory} value={subcategory}>
+                      {subcategory}
+                    </option>
+                  ))}
+                </select>
+
+                <button
+                  className="settings-action-btn"
+                  onClick={handleExportSubcategory}
+                  disabled={!exportSubcategoryCategory || !exportSubcategory}
+                >
+                  Export Subcategory Excel
+                </button>
+              </div>
+
               {/* SELECTED COMPANIES */}
-<div className="data-setting-card">
-  <h3>Export Selected Companies</h3>
-  <p>Select companies from the list below.</p>
+              <div className="data-setting-card">
+                <h3>Export Selected Companies</h3>
+                <p>Select companies from the list below.</p>
 
-  {companies.length === 0 ? (
-    <p>No companies available.</p>
-  ) : (
-    <div className="export-company-list">
+                {companies.length === 0 ? (
+                  <p>No companies available.</p>
+                ) : (
+                  <div className="export-company-list">
 
-      {/* Select All Checkbox */}
-      <label className="select-all-label">
-        <input
-          type="checkbox"
-          checked={
-            companies.length > 0 &&
-            companies.every(company =>
-              selectedCompanies.includes(company.id)
-            )
-          }
-          onChange={e => {
-            if (e.target.checked) {
-              setSelectedCompanies(
-                companies.map(company => company.id)
-              )
-            } else {
-              setSelectedCompanies([])
-            }
-          }}
-        />
-        <strong>Select All Companies</strong>
-      </label>
+                    <label className="select-all-label">
+                      <input
+                        type="checkbox"
+                        checked={
+                          companies.length > 0 &&
+                          companies.every(company =>
+                            selectedCompanies.includes(company.id)
+                          )
+                        }
+                        onChange={e => {
+                          if (e.target.checked) {
+                            setSelectedCompanies(
+                              companies.map(company => company.id)
+                            )
+                          } else {
+                            setSelectedCompanies([])
+                          }
+                        }}
+                      />
+                      <strong>Select All Companies</strong>
+                    </label>
 
-      {/* Individual Company Checkboxes */}
-      {companies.map(company => (
-        <label key={company.id}>
-          <input
-            type="checkbox"
-            checked={selectedCompanies.includes(company.id)}
-            onChange={() => handleSelectCompany(company.id)}
-          />
-          {company.name}
-        </label>
-      ))}
-    </div>
-  )}
+                    {companies.map(company => (
+                      <label key={company.id}>
+                        <input
+                          type="checkbox"
+                          checked={selectedCompanies.includes(company.id)}
+                          onChange={() => handleSelectCompany(company.id)}
+                        />
+                        {company.name || company.company_name}
+                      </label>
+                    ))}
+                  </div>
+                )}
 
-  <p>
-    Selected Companies: {selectedCompanies.length}
-  </p>
+                <p>
+                  Selected Companies: {selectedCompanies.length}
+                </p>
 
-  <button
-    className="settings-action-btn"
-    onClick={handleExportSelected}
-  >
-    Export Selected Excel
-  </button>
-</div>
+                <button
+                  className="settings-action-btn"
+                  onClick={handleExportSelected}
+                >
+                  Export Selected Excel
+                </button>
+              </div>
 
               {/* EXPORT SEARCH RESULTS */}
               <div className="data-setting-card">
                 <h3>Export Search Results</h3>
-                <p>Search by company name, country, city or category.</p>
+                <p>Search by company name, country, city, category or subcategory.</p>
 
                 <input
                   type="text"
@@ -782,11 +867,11 @@ function Settings({ companies = [] }) {
                 <p>Create a backup of application data.</p>
 
                 <button
-  className="settings-action-btn"
-  onClick={handleBackupData}
->
-  Backup Data
-</button>
+                  className="settings-action-btn"
+                  onClick={handleBackupData}
+                >
+                  Backup Data
+                </button>
               </div>
 
               {/* IMPORT DATA */}

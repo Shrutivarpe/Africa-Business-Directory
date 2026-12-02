@@ -4,18 +4,14 @@ import { useState, useEffect } from 'react'
 import apiRequest from './services/api'
 import { Routes, Route, Navigate } from 'react-router-dom'
 
-import Countries from './pages/Countries'
 import Layout from './Layout'
 import Dashboard from './pages/Dashboard'
 import Companies from './pages/Companies'
 import CompanyProfile from './pages/CompanyProfile'
-import Manufacturing from './pages/Manufacturing'
-import Trading from './pages/Trading'
 import ImportExcel from './pages/ImportExcel'
 import Users from './pages/Users'
 import Settings from './pages/Settings'
 import Login from './pages/Login'
-import InstallationMaintenance from './pages/InstallationMaintenance'
 
 function App() {
   const [showForm, setShowForm] = useState(false)
@@ -84,7 +80,6 @@ function App() {
     }
   }, [loggedInUser])
 
- 
   // Fetch Users - Admin Only
   useEffect(() => {
     if (!loggedInUser || loggedInUser.role !== 'Admin') {
@@ -141,6 +136,7 @@ function App() {
     event.preventDefault()
 
     const formData = new FormData(event.target)
+    console.log('Selected Subcategory:', formData.get('subcategory'))
     const email = formData.get('email')?.trim()
 
     if (email && !isValidEmail(email)) {
@@ -159,6 +155,7 @@ function App() {
     uploadData.append('phone', formData.get('phone'))
     uploadData.append('whatsapp', formData.get('whatsapp'))
     uploadData.append('industry', formData.get('category'))
+    uploadData.append('subcategory', formData.get('subcategory') || '')
     uploadData.append('description', '')
 
     const logo = formData.get('logo')
@@ -186,6 +183,7 @@ function App() {
         id: response.companyId,
         name: formData.get('name'),
         category: formData.get('category'),
+        subcategory: formData.get('subcategory') || '',
         logo: response.logo_url || ''
       }
 
@@ -241,6 +239,7 @@ function App() {
           city: updatedCompany.city,
           address: updatedCompany.address,
           industry: updatedCompany.category,
+          subcategory: updatedCompany.subcategory || '',
           email: updatedCompany.email,
           phone: updatedCompany.phone,
           whatsapp: updatedCompany.whatsapp,
@@ -266,7 +265,7 @@ function App() {
     }
   }
 
-  // Import Companies
+  // Import Companies - Admin Only
   const handleImportCompanies = async (excelData) => {
     const validRows = excelData.filter(row =>
       row.name && row.name.trim()
@@ -285,6 +284,7 @@ function App() {
           email: row.email || '',
           phone: row.phone || '',
           industry: row.category || '',
+          subcategory: row.subcategory || '',
           description: ''
         }
 
@@ -319,6 +319,8 @@ function App() {
 
   return (
     <Routes>
+
+      {/* Login */}
       <Route
         path="/login"
         element={
@@ -332,6 +334,7 @@ function App() {
         }
       />
 
+      {/* Main Application */}
       <Route
         path="/"
         element={
@@ -347,6 +350,8 @@ function App() {
           )
         }
       >
+
+        {/* Dashboard - Default Page */}
         <Route
           index
           element={
@@ -364,6 +369,7 @@ function App() {
           }
         />
 
+        {/* All Companies */}
         <Route
           path="companies"
           element={
@@ -376,47 +382,7 @@ function App() {
           }
         />
 
-        <Route
-          path="countries"
-          element={<Countries companies={companies} />}
-        />
-
-        <Route
-          path="manufacturing"
-          element={
-            <Manufacturing
-              companies={companies}
-              handleUpdateCompany={handleUpdateCompany}
-              handleDeleteCompany={handleDeleteCompany}
-              loggedInUser={loggedInUser}
-            />
-          }
-        />
-
-        <Route
-          path="trading"
-          element={
-            <Trading
-              companies={companies}
-              handleUpdateCompany={handleUpdateCompany}
-              handleDeleteCompany={handleDeleteCompany}
-              loggedInUser={loggedInUser}
-            />
-          }
-        />
-
-        <Route
-          path="installation-maintenance"
-          element={
-            <InstallationMaintenance
-              companies={companies}
-              handleUpdateCompany={handleUpdateCompany}
-              handleDeleteCompany={handleDeleteCompany}
-              loggedInUser={loggedInUser}
-            />
-          }
-        />
-
+        {/* Import Excel - Admin Only */}
         <Route
           path="import-excel"
           element={
@@ -430,6 +396,7 @@ function App() {
           }
         />
 
+        {/* Users - Admin Only */}
         <Route
           path="users"
           element={
@@ -448,16 +415,34 @@ function App() {
           }
         />
 
+        {/* Settings - Admin Only */}
         <Route
           path="settings"
-          element={<Settings companies={companies} />}
+          element={
+            loggedInUser?.role === 'Admin' ? (
+              <Settings companies={companies} />
+            ) : (
+              <Navigate to="/" replace />
+            )
+          }
         />
 
+        {/* Company Profile */}
         <Route
           path="company/:id"
-          element={<CompanyProfile companies={companies} />}
+          element={
+            <CompanyProfile companies={companies} />
+          }
         />
+
       </Route>
+
+      {/* Invalid Routes */}
+      <Route
+        path="*"
+        element={<Navigate to="/" replace />}
+      />
+
     </Routes>
   )
 }

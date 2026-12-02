@@ -2,22 +2,90 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
+const subcategories = {
+  Manufacturing: [
+    'Food & Beverages',
+    'Agriculture & Agro Processing',
+    'Textiles & Garments',
+    'Chemicals & Fertilizers',
+    'Construction Materials',
+    'Electronics & Electricals',
+    'Automotive & Transportation',
+    'Energy & Power',
+    'Mining & Metals',
+    'Plastics & Rubber',
+    'Pharmaceuticals & Healthcare Products',
+    'Furniture & Wood Products',
+    'Oil & Gas Products',
+    'Paper & Printing'
+  ],
+  Trading: [
+    'Food & Beverages',
+    'Agricultural Products',
+    'Textiles & Garments',
+    'Chemicals & Fertilizers',
+    'Construction Materials',
+    'Electronics & Electricals',
+    'Automotive & Spare Parts',
+    'Energy & Power',
+    'Mining & Metals',
+    'Plastics & Rubber',
+    'Pharmaceuticals & Healthcare Products',
+    'Furniture & Wood Products',
+    'Oil & Gas Products',
+    'Paper & Printing',
+    'Import & Export',
+    'Wholesale & Distribution',
+    'General Trading'
+  ]
+}
+
 function Companies({
   companies,
   handleUpdateCompany,
-  handleDeleteCompany
+  handleDeleteCompany,
+  loggedInUser
 }) {
+  const isAdmin = loggedInUser?.role === 'Admin'
+
   const [selectedCompany, setSelectedCompany] = useState(null)
   const [deleteCompany, setDeleteCompany] = useState(null)
+
   const [searchTerm, setSearchTerm] = useState('')
+  const [selectedCountry, setSelectedCountry] = useState('')
+  const [selectedCategory, setSelectedCategory] = useState('')
+  const [selectedSubcategory, setSelectedSubcategory] = useState('')
 
-  const filteredCompanies = companies.filter((company) =>
-    `${company.name || ''} ${company.country || ''} ${company.city || ''} ${company.category || ''} ${company.email || ''} ${company.phone || ''} ${company.whatsapp || ''}`
-      .toLowerCase()
-      .includes(searchTerm.toLowerCase().trim())
-  )
+  const [editCategory, setEditCategory] = useState('')
 
-  const handleEditSubmit = async (event) => {
+  const countries = [
+    ...new Set(companies.map(company => company.country).filter(Boolean))
+  ].sort()
+
+  const filteredCompanies = companies.filter(company => {
+    const name = company.name || company.company_name || ''
+    const subcategory = company.subcategory || company.sub_category || ''
+
+    const searchText = `
+      ${name}
+      ${company.country || ''}
+      ${company.city || ''}
+      ${company.category || ''}
+      ${subcategory}
+      ${company.email || ''}
+      ${company.phone || ''}
+      ${company.whatsapp || ''}
+    `.toLowerCase()
+
+    return (
+      searchText.includes(searchTerm.toLowerCase().trim()) &&
+      (!selectedCountry || company.country === selectedCountry) &&
+      (!selectedCategory || company.category === selectedCategory) &&
+      (!selectedSubcategory || subcategory === selectedSubcategory)
+    )
+  })
+
+  const handleEditSubmit = async event => {
     event.preventDefault()
 
     const formData = new FormData(event.target)
@@ -33,190 +101,358 @@ function Companies({
       phone: formData.get('phone'),
       whatsapp: formData.get('whatsapp'),
       category: formData.get('category'),
+      subcategory: formData.get('subcategory'),
       description: formData.get('description')
     }
 
     await handleUpdateCompany(selectedCompany.id, updatedCompany)
     setSelectedCompany(null)
+    setEditCategory('')
+  }
+
+  const getWebsiteUrl = website => {
+    if (!website) return ''
+    return website.startsWith('http') ? website : `https://${website}`
+  }
+
+  const openEditForm = company => {
+    setSelectedCompany(company)
+    setEditCategory(company.category || '')
   }
 
   return (
-    <>
-      <h1>All Companies</h1>
-      <p>View all registered companies across Africa.</p>
+    <div className="companies-page">
 
-      <div className="company-search">
+      {/* Search and Filters */}
+      <div className="company-filters">
+
         <input
           type="text"
-          placeholder="Search by company name, country, city, category..."
+          placeholder="Search company name, country, city..."
           value={searchTerm}
-          onChange={(event) => setSearchTerm(event.target.value)}
+          onChange={event => setSearchTerm(event.target.value)}
         />
+
+        <select
+          value={selectedCountry}
+          onChange={event => setSelectedCountry(event.target.value)}
+        >
+          <option value="">All Countries</option>
+          {countries.map(country => (
+            <option key={country} value={country}>
+              {country}
+            </option>
+          ))}
+        </select>
+
+        <select
+          value={selectedCategory}
+          onChange={event => {
+            setSelectedCategory(event.target.value)
+            setSelectedSubcategory('')
+          }}
+        >
+          <option value="">All Categories</option>
+          <option value="Manufacturing">Manufacturing</option>
+          <option value="Trading">Trading</option>
+        </select>
+
+        <select
+          value={selectedSubcategory}
+          onChange={event => setSelectedSubcategory(event.target.value)}
+          disabled={!selectedCategory}
+        >
+          <option value="">All Subcategories</option>
+
+          {(subcategories[selectedCategory] || []).map(item => (
+            <option key={item} value={item}>
+              {item}
+            </option>
+          ))}
+        </select>
+
+        <button
+          type="button"
+          className="reset-filter-btn"
+          onClick={() => {
+            setSearchTerm('')
+            setSelectedCountry('')
+            setSelectedCategory('')
+            setSelectedSubcategory('')
+          }}
+        >
+          Reset Filters
+        </button>
+
       </div>
 
-      <p>
+      <p className="company-count">
         Showing {filteredCompanies.length} of {companies.length} companies
       </p>
 
-      <div className="company-list">
-        {companies.length === 0 ? (
-          <p>No companies registered yet.</p>
-        ) : filteredCompanies.length === 0 ? (
-          <p>No companies found. Try another search.</p>
-        ) : (
-          filteredCompanies.map((company) => (
-            <div className="card" key={company.id}>
-              {company.logo && (
-                <img
-                  src={`http://localhost:5001${company.logo}`}
-                  alt={`${company.name} Logo`}
-                  className="company-logo"
-                />
-              )}
+      {/* Companies Table */}
+      <div className="companies-table-wrapper">
 
-              <h3>{company.name}</h3>
+        <table className="companies-table">
 
-              <p>Country: {company.country}</p>
-              <p>City: {company.city}</p>
-              <p>Address: {company.address}</p>
+          <thead>
+            <tr>
+              <th>Company Name</th>
+              <th>Country</th>
+              <th>Category</th>
+              <th>Subcategory</th>
+              <th>City</th>
+              <th>Full Address</th>
+              <th>Website</th>
+              <th>Email</th>
+              <th>Call</th>
+              <th>WhatsApp</th>
+              {isAdmin && <th>Actions</th>}
+            </tr>
+          </thead>
 
-              <p>
-                Website:{' '}
-                {company.website ? (
-                  <a
-                    href={
-                      company.website.startsWith('http')
-                        ? company.website
-                        : `https://${company.website}`
-                    }
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Visit Website
-                  </a>
-                ) : (
-                  'Not Available'
-                )}
-              </p>
+          <tbody>
+            {filteredCompanies.length === 0 ? (
+              <tr>
+                <td colSpan={isAdmin ? 11 : 10}>
+                  No companies found.
+                </td>
+              </tr>
+            ) : (
+              filteredCompanies.map(company => {
+                const name = company.name || company.company_name || ''
+                const subcategory =
+                  company.subcategory || company.sub_category || ''
 
-              <p>Category: {company.category}</p>
+                return (
+                  <>
+                    <tr key={company.id}>
 
-              <div className="company-contact-buttons">
-                {company.phone && (
-                  <a
-                    href={`tel:${company.phone}`}
-                    className="contact-btn call-btn"
-                  >
-                    📞 Call
-                  </a>
-                )}
+                      <td>
+                        <Link to={`/company/${company.id}`}>
+                          {name}
+                        </Link>
+                      </td>
 
-                {company.whatsapp && (
-                  <a
-                    href={`https://wa.me/${company.whatsapp.replace(/\D/g, '')}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="contact-btn whatsapp-btn"
-                  >
-                    💬 WhatsApp
-                  </a>
-                )}
+                      <td>{company.country || '-'}</td>
+                      <td>{company.category || '-'}</td>
+                      <td>{subcategory || '-'}</td>
+                      <td>{company.city || '-'}</td>
+                      <td>{company.address || '-'}</td>
 
-                {company.email && (
-                  <a
-                    href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(company.email.trim())}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="contact-btn email-btn"
-                  >
-                    ✉️ Email
-                  </a>
-                )}
-              </div>
+                      <td>
+                        {company.website ? (
+                          <a
+                            href={getWebsiteUrl(company.website)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="table-action-btn website-btn"
+                          >
+                            Website
+                          </a>
+                        ) : '-'}
+                      </td>
 
-              <Link to={`/company/${company.id}`}>
-                View Company Profile →
-              </Link>
+                      <td>
+                        {company.email ? (
+                          <a
+                            href={`mailto:${company.email}`}
+                            className="table-action-btn email-btn"
+                          >
+                            Email
+                          </a>
+                        ) : '-'}
+                      </td>
 
-              <div className="company-actions">
-                <button
-                  type="button"
-                  onClick={() => setSelectedCompany(company)}
-                >
-                  Edit
-                </button>
+                      <td>
+                        {company.phone ? (
+                          <a
+                            href={`tel:${company.phone}`}
+                            className="table-action-btn call-btn"
+                          >
+                            Call
+                          </a>
+                        ) : '-'}
+                      </td>
 
-                <button
-                  type="button"
-                  onClick={() => setDeleteCompany(company)}
-                >
-                  Delete
-                </button>
-              </div>
+                      <td>
+                        {company.whatsapp ? (
+                          <a
+                            href={`https://wa.me/${company.whatsapp.replace(/\D/g, '')}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="table-action-btn whatsapp-btn"
+                          >
+                            WhatsApp
+                          </a>
+                        ) : '-'}
+                      </td>
 
-              {selectedCompany?.id === company.id && (
-                <div className="edit-company-inline">
-                  <h3>Edit {company.name}</h3>
+                      {isAdmin && (
+                        <td>
+                          <div className="table-actions">
+                            <button
+                              type="button"
+                              onClick={() => openEditForm(company)}
+                            >
+                              Edit
+                            </button>
 
-                  <form onSubmit={handleEditSubmit}>
-                    <label>Company Name</label>
-                    <input name="name" defaultValue={company.name || ''} required />
+                            <button
+                              type="button"
+                              onClick={() => setDeleteCompany(company)}
+                            >
+                              Delete
+                            </button>
+                          </div>
+                        </td>
+                      )}
 
-                    <label>Country</label>
-                    <input name="country" defaultValue={company.country || ''} />
+                    </tr>
 
-                    <label>City</label>
-                    <input name="city" defaultValue={company.city || ''} />
+                    {/* Edit Form - Opens Below Selected Company */}
+                    {isAdmin && selectedCompany?.id === company.id && (
+                      <tr key={`edit-${company.id}`}>
+                        <td colSpan={isAdmin ? 11 : 10}>
+                          <div className="edit-company-inline">
 
-                    <label>Address</label>
-                    <textarea name="address" defaultValue={company.address || ''} />
+                            <h2>
+                              Edit {selectedCompany.name || selectedCompany.company_name}
+                            </h2>
 
-                    <label>Website</label>
-                    <input name="website" defaultValue={company.website || ''} />
+                            <form onSubmit={handleEditSubmit}>
 
-                    <label>Email</label>
-                    <input name="email" type="email" defaultValue={company.email || ''} />
+                              <label>Company Name</label>
+                              <input
+                                name="name"
+                                defaultValue={selectedCompany.name || selectedCompany.company_name || ''}
+                                required
+                              />
 
-                    <label>Phone</label>
-                    <input name="phone" defaultValue={company.phone || ''} />
+                              <label>Country</label>
+                              <input
+                                name="country"
+                                defaultValue={selectedCompany.country || ''}
+                                required
+                              />
 
-                    <label>WhatsApp Number</label>
-                    <input name="whatsapp" type="tel" defaultValue={company.whatsapp || ''} />
+                              <label>City</label>
+                              <input
+                                name="city"
+                                defaultValue={selectedCompany.city || ''}
+                              />
 
-                    <label>Category / Industry</label>
-                    <input name="category" defaultValue={company.category || ''} />
+                              <label>Full Address</label>
+                              <textarea
+                                name="address"
+                                defaultValue={selectedCompany.address || ''}
+                              />
 
-                    <label>Description</label>
-                    <textarea name="description" defaultValue={company.description || ''} />
+                              <label>Website</label>
+                              <input
+                                name="website"
+                                defaultValue={selectedCompany.website || ''}
+                              />
 
-                    <div className="company-actions">
-                      <button type="submit">Save Changes</button>
-                      <button
-                        type="button"
-                        onClick={() => setSelectedCompany(null)}
-                      >
-                        Cancel
-                      </button>
-                    </div>
-                  </form>
-                </div>
-              )}
-            </div>
-          ))
-        )}
+                              <label>Email</label>
+                              <input
+                                name="email"
+                                type="email"
+                                defaultValue={selectedCompany.email || ''}
+                              />
+
+                              <label>Phone</label>
+                              <input
+                                name="phone"
+                                defaultValue={selectedCompany.phone || ''}
+                              />
+
+                              <label>WhatsApp</label>
+                              <input
+                                name="whatsapp"
+                                defaultValue={selectedCompany.whatsapp || ''}
+                              />
+
+                              <label>Category</label>
+                              <select
+                                name="category"
+                                value={editCategory}
+                                onChange={event => {
+                                  setEditCategory(event.target.value)
+                                }}
+                                required
+                              >
+                                <option value="">Select Category</option>
+                                <option value="Manufacturing">Manufacturing</option>
+                                <option value="Trading">Trading</option>
+                              </select>
+
+                              <label>Subcategory</label>
+                              <select
+                                name="subcategory"
+                                defaultValue={selectedCompany.subcategory || selectedCompany.sub_category || ''}
+                                required
+                              >
+                                <option value="">Select Subcategory</option>
+
+                                {(subcategories[editCategory] || []).map(item => (
+                                  <option key={item} value={item}>
+                                    {item}
+                                  </option>
+                                ))}
+                              </select>
+
+                              <label>Description</label>
+                              <textarea
+                                name="description"
+                                defaultValue={selectedCompany.description || ''}
+                              />
+
+                              <div className="company-actions">
+                                <button type="submit">
+                                  Save Changes
+                                </button>
+
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setSelectedCompany(null)
+                                    setEditCategory('')
+                                  }}
+                                >
+                                  Cancel
+                                </button>
+                              </div>
+
+                            </form>
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+
+                  </>
+                )
+              })
+            )}
+          </tbody>
+
+        </table>
       </div>
 
-      {deleteCompany && (
+      {/* Delete Confirmation */}
+      {isAdmin && deleteCompany && (
         <div className="delete-confirm-overlay">
           <div className="delete-confirm-modal">
+
             <h2>Delete Company?</h2>
 
             <p>
               Are you sure you want to delete
-              <strong> {deleteCompany.name}</strong>?
+              <strong> {deleteCompany.name || deleteCompany.company_name}</strong>?
             </p>
 
             <div className="company-actions">
+
               <button
                 type="button"
                 onClick={async () => {
@@ -233,11 +469,13 @@ function Companies({
               >
                 Cancel
               </button>
+
             </div>
           </div>
         </div>
       )}
-    </>
+
+    </div>
   )
 }
 

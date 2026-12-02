@@ -1,5 +1,5 @@
 
-import { Link, Outlet } from 'react-router-dom'
+import { NavLink, Outlet } from 'react-router-dom'
 
 function Layout({ showForm, setShowForm, loggedInUser, setLoggedInUser }) {
 
@@ -19,50 +19,66 @@ function Layout({ showForm, setShowForm, loggedInUser, setLoggedInUser }) {
     }
   }
 
+  const navLinkClass = ({ isActive }) =>
+    `nav-link ${isActive ? 'active' : ''}`
+
   return (
     <div className="layout">
 
+      {/* Main Header */}
       <header className="top-header">
-        <h2 className="top-logo">AFRICA BUSINESS DIRECTORY</h2>
+
+        <h2 className="top-logo">
+          AFRICA BUSINESS DIRECTORY
+        </h2>
 
         <div className="header-user">
           <span>{loggedInUser?.name}</span>
           <button onClick={handleLogout}>Logout</button>
         </div>
+
       </header>
 
-      <div className="main-area">
+      {/* Horizontal Sub Header */}
+      <nav className="sub-header">
 
-        <aside className="sidebar">
-          <nav>
-            <Link to="/">Dashboard</Link>
-            <Link to="/companies">All Companies</Link>
-            <Link to="/countries">Countries</Link>
-            <Link to="/manufacturing">Manufacturing</Link>
-            <Link to="/trading">Trading</Link>
-            <Link to="/installation-maintenance">Installation & Maintenance</Link>
+        <NavLink to="/" end className={navLinkClass}>
+          Dashboard
+        </NavLink>
 
-            {isAdmin && (
-              <>
-                <Link to="/import-excel">Import Excel</Link>
-                <Link to="/users">Users</Link>
-              </>
-            )}
+        <NavLink to="/companies" className={navLinkClass}>
+          All Companies
+        </NavLink>
 
-            <Link to="/settings">Settings</Link>
-          </nav>
-        </aside>
+        {isAdmin && (
+          <>
+            <NavLink to="/users" className={navLinkClass}>
+              Users
+            </NavLink>
 
-        <main className="main-content">
-          <Outlet
-            context={{
-              showForm,
-              setShowForm
-            }}
-          />
-        </main>
+            <NavLink to="/import-excel" className={navLinkClass}>
+              Import Excel
+            </NavLink>
 
-      </div>
+            <NavLink to="/settings" className={navLinkClass}>
+              Settings
+            </NavLink>
+          </>
+        )}
+
+      </nav>
+
+      {/* Main Content */}
+      <main className="main-content">
+
+        <Outlet
+          context={{
+            showForm,
+            setShowForm
+          }}
+        />
+
+      </main>
 
     </div>
   )

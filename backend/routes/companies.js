@@ -85,14 +85,15 @@ router.get('/', verifyToken, async (req, res) => {
   }
 })
 
+
 // Add New Company
 router.post(
   '/',
   verifyToken,
   authorizeRole('Admin'),
   handleCompanyUpload,
-verifyImageContent,
-async (req, res) => {
+  verifyImageContent,
+  async (req, res) => {
     try {
       const {
         company_name,
@@ -100,6 +101,7 @@ async (req, res) => {
         city,
         address,
         industry,
+        subcategory,
         email,
         phone,
         whatsapp,
@@ -155,14 +157,15 @@ async (req, res) => {
 
       const [result] = await db.query(
         `INSERT INTO companies
-        (company_name, country, city, address, industry, email, phone, whatsapp, website, description, logo_url)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        (company_name, country, city, address, industry, subcategory, email, phone, whatsapp, website, description, logo_url)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           company_name,
           country,
           city,
           address,
           industry,
+          subcategory?.trim() || null,
           cleanEmail || null,
           cleanPhone || null,
           cleanWhatsapp || null,
@@ -204,14 +207,15 @@ async (req, res) => {
   }
 )
 
-// Update Company
+
+ // Update Company
 router.put(
   '/:id',
   verifyToken,
   authorizeRole('Admin'),
   handleCompanyUpload,
-verifyImageContent,
-async (req, res) => {
+  verifyImageContent,
+  async (req, res) => {
     try {
       const { id } = req.params
 
@@ -229,6 +233,7 @@ async (req, res) => {
         city,
         address,
         industry,
+        subcategory,
         email,
         phone,
         whatsapp,
@@ -279,7 +284,7 @@ async (req, res) => {
       const [result] = await db.query(
         `UPDATE companies SET
         company_name = ?, country = ?, city = ?, address = ?,
-        industry = ?, email = ?, phone = ?, whatsapp = ?, website = ?,
+        industry = ?, subcategory = ?, email = ?, phone = ?, whatsapp = ?, website = ?,
         description = ?, logo_url = COALESCE(?, logo_url)
         WHERE id = ?`,
         [
@@ -288,6 +293,7 @@ async (req, res) => {
           city,
           address,
           industry,
+          subcategory?.trim() || null,
           cleanEmail || null,
           cleanPhone || null,
           cleanWhatsapp || null,
